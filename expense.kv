@@ -1,0 +1,207 @@
+#:import dp kivy.metrics.dp
+
+# ---------------- Root: screen manager ----------------
+ScreenManager:
+    DashboardScreen:
+        name: "dashboard"
+    AddExpenseScreen:
+        name: "add"
+    HistoryScreen:
+        name: "history"
+
+
+# ---------------- Dashboard ----------------
+<DashboardScreen>:
+    BoxLayout:
+        orientation: "vertical"
+        padding: dp(16)
+        spacing: dp(10)
+
+        # month selector
+        BoxLayout:
+            size_hint_y: None
+            height: dp(44)
+            spacing: dp(6)
+            Button:
+                text: "<"
+                size_hint_x: None
+                width: dp(50)
+                on_release: root.change_month(-1)
+            Label:
+                text: root.month_text
+                font_size: "20sp"
+                bold: True
+            Button:
+                text: ">"
+                size_hint_x: None
+                width: dp(50)
+                on_release: root.change_month(1)
+
+        # income input
+        BoxLayout:
+            size_hint_y: None
+            height: dp(44)
+            spacing: dp(6)
+            Button:
+                text: app.fa("ثبت درآمد")
+                size_hint_x: None
+                width: dp(110)
+                on_release: root.save_income(income_input.text)
+            AmountInput:
+                id: income_input
+                hint_text: app.fa("درآمد ماهانه")
+                multiline: False
+                input_filter: "float"
+
+        # summary
+        Label:
+            text: root.income_text
+            font_size: "18sp"
+            size_hint_y: None
+            height: dp(30)
+        Label:
+            text: root.spent_text
+            font_size: "18sp"
+            size_hint_y: None
+            height: dp(30)
+        Label:
+            text: root.remaining_text
+            font_size: "20sp"
+            bold: True
+            color: root.remaining_color
+            size_hint_y: None
+            height: dp(34)
+
+        ProgressBar:
+            max: 100
+            value: root.progress
+            size_hint_y: None
+            height: dp(20)
+
+        Label:
+            text: root.category_text
+            text_size: self.size
+            halign: "right"
+            valign: "top"
+
+        # navigation
+        BoxLayout:
+            size_hint_y: None
+            height: dp(50)
+            spacing: dp(10)
+            Button:
+                text: app.fa("تاریخچه")
+                on_release: app.root.current = "history"
+            Button:
+                text: app.fa("افزودن خرج")
+                on_release: app.root.current = "add"
+
+
+# ---------------- Add expense ----------------
+<AddExpenseScreen>:
+    BoxLayout:
+        orientation: "vertical"
+        padding: dp(16)
+        spacing: dp(10)
+
+        Label:
+            text: app.fa("افزودن خرج")
+            font_size: "22sp"
+            bold: True
+            size_hint_y: None
+            height: dp(50)
+
+        FaTextInput:
+            id: title_input
+            hint_text: app.fa("برای چی خرج کردی؟")
+            multiline: False
+            size_hint_y: None
+            height: dp(44)
+
+        AmountInput:
+            id: amount_input
+            hint_text: app.fa("مبلغ")
+            multiline: False
+            input_filter: "float"
+            size_hint_y: None
+            height: dp(44)
+
+        Label:
+            text: app.fa("دلیل / دسته را انتخاب کن:")
+            text_size: self.size
+            halign: "right"
+            valign: "middle"
+            size_hint_y: None
+            height: dp(26)
+
+        BoxLayout:
+            size_hint_y: None
+            height: dp(44)
+            spacing: dp(6)
+            Button:
+                text: app.fa("حذف دسته")
+                size_hint_x: None
+                width: dp(100)
+                on_release: root.delete_category(category_spinner.text)
+            Spinner:
+                id: category_spinner
+                text: ""
+                values: root.categories
+
+        # create a new category
+        BoxLayout:
+            size_hint_y: None
+            height: dp(44)
+            spacing: dp(6)
+            Button:
+                text: app.fa("افزودن دسته")
+                size_hint_x: None
+                width: dp(120)
+                on_release: root.add_category(new_category_input.raw)
+            FaTextInput:
+                id: new_category_input
+                hint_text: app.fa("دسته جدید (مثلا: سفر)")
+                multiline: False
+
+        Button:
+            text: app.fa("ذخیره")
+            size_hint_y: None
+            height: dp(50)
+            on_release: root.save_expense(title_input.raw, amount_input.text, category_spinner.text)
+
+        Button:
+            text: app.fa("بازگشت")
+            size_hint_y: None
+            height: dp(50)
+            on_release: app.root.current = "dashboard"
+
+        Widget:
+
+
+# ---------------- History ----------------
+<HistoryScreen>:
+    BoxLayout:
+        orientation: "vertical"
+        padding: dp(16)
+        spacing: dp(10)
+
+        Label:
+            text: root.title_text
+            font_size: "20sp"
+            bold: True
+            size_hint_y: None
+            height: dp(44)
+
+        ScrollView:
+            GridLayout:
+                id: list_box
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(6)
+
+        Button:
+            text: app.fa("بازگشت")
+            size_hint_y: None
+            height: dp(50)
+            on_release: app.root.current = "dashboard"
