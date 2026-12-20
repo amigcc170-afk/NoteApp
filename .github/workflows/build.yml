@@ -5,7 +5,7 @@ on: workflow_dispatch
 jobs:
   build-android:
     name: Build for Android
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -55,6 +55,21 @@ jobs:
         with:
           name: package
           path: bin/*.apk
+
+      - name: Show the error (only if the build failed)
+        if: failure()
+        shell: bash
+        run: |
+          for f in build.log build1.log; do
+            test -f "$f" || continue
+            echo "=============== $f : the lines BEFORE the ENVIRONMENT dump ==============="
+            python3 - "$f" <<'PY'
+          import sys
+          lines = open(sys.argv[1], errors="ignore").read().splitlines()
+          idx = next((i for i, l in enumerate(lines) if "ENVIRONMENT" in l), len(lines))
+          print("\n".join(lines[max(0, idx - 80):idx]))
+          PY
+          done
 
       - name: Upload build logs (if something failed)
         if: failure()
