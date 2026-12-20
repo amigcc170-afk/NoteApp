@@ -1,6 +1,9 @@
 name: Build Android APK
 
 on:
+  push:
+    branches:
+      - copilot/build-apk-temporary
   workflow_dispatch:
 
 permissions:
