@@ -7,6 +7,7 @@ source.dir = .
 source.include_exts = py,kv,ttf
 version = 1.0
 requirements = python3,kivy,arabic-reshaper,python-bidi
+p4a.branch = v2024.01.21
 orientation = portrait
 fullscreen = 0
 android.api = 35
