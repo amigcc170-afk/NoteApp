@@ -29,6 +29,23 @@ jobs:
       - name: Install Buildozer
         run: pip install --upgrade pip buildozer cython
 
+      # Pass 1: lets Buildozer download the SDK, NDK and python-for-android.
+      # It may stop at the build-tools step (it tries to install a preview
+      # version), so a failure here is allowed.
+      - name: Build pass 1 (downloads the tools)
+        shell: bash
+        run: buildozer -v android debug 2>&1 | tee build1.log || true
+
+      # Install a stable build-tools version by hand, so Buildozer finds aidl.
+      - name: Install stable build-tools
+        shell: bash
+        run: |
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;35.0.0" || true
+          ls "$SDK/build-tools"
+          test -x "$SDK/build-tools/35.0.0/aidl"
+
+      # Pass 2: the real build
       - name: Build APK
         shell: bash
         run: buildozer -v android debug 2>&1 | tee build.log
@@ -39,9 +56,11 @@ jobs:
           name: package
           path: bin/*.apk
 
-      - name: Upload build log (if something failed)
+      - name: Upload build logs (if something failed)
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: build-log
-          path: build.log
+          name: build-logs
+          path: |
+            build1.log
+            build.log
