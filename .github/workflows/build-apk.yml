@@ -58,6 +58,7 @@ jobs:
           test -n "$sdkmanager_path"
           mkdir -p "$ANDROID_HOME/tools/bin"
           ln -sf "$sdkmanager_path" "$ANDROID_HOME/tools/bin/sdkmanager"
+          ln -sf "$(dirname "$sdkmanager_path")/avdmanager" "$ANDROID_HOME/tools/bin/avdmanager"
 
       - name: Build debug APK
         run: buildozer android debug
